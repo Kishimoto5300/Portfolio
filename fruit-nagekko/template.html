@@ -1,0 +1,303 @@
+<title>フルーツなげっこ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Mochiy+Pop+One&display=swap">
+<style>
+/* Layout: ゲーム画面(16:10)を画面いっぱいに収め、メニューやあそびかたはその上に重ねる木札風パネル */
+:root {
+  --jungle: #1c4630;      /* ページ背景: 深い葉の緑 */
+  --jungle-2: #275c3f;
+  --cream: #fff8e4;       /* パネル: 果肉のクリーム */
+  --cream-2: #f6ebcc;
+  --ink: #3b2a20;         /* 文字・線: こげ茶 */
+  --ink-soft: #6d5747;
+  --melon: #ff5a6e;       /* 1P / アクセント: スイカの赤 */
+  --sky: #3aa4ef;         /* 2P / CPU */
+  --banana: #ffd23f;      /* 選択中・ハイライト */
+  --rind: #5fbf55;        /* スイカの皮の緑 */
+  --font-pop: "Mochiy Pop One", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif;
+  --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% 30%, var(--jungle-2), var(--jungle) 70%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  box-sizing: border-box;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#app { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+#stageWrap { position: relative; flex: none; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.35), 0 0 0 3px rgba(0,0,0,.25); background: #6fb04f; }
+#cv { display: block; width: 100%; height: 100%; touch-action: none; }
+
+/* ---------- touch controls ---------- */
+.pad { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; pointer-events: none; box-sizing: border-box; }
+.pad[hidden] { display: none !important; }
+.pad .grp { display: flex; gap: 10px; pointer-events: auto; }
+.pad button {
+  pointer-events: auto; touch-action: none;
+  font-family: var(--font-pop); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 20px;
+  background: var(--cream); box-shadow: 0 5px 0 var(--ink);
+  width: 74px; height: 64px; font-size: 26px; line-height: 1; padding: 0;
+}
+.pad button.fire { width: 116px; height: 74px; border-radius: 40px; font-size: 18px; background: var(--melon); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.pad.p2 button.fire { background: var(--sky); }
+.pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); filter: brightness(.93); }
+.pad.overlay { position: absolute; left: 0; right: 0; padding: 0 14px; opacity: .72; }
+.pad.overlay.p1 { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.pad.overlay.p2 { top: calc(12px + env(safe-area-inset-top, 0px)); transform: rotate(180deg); }
+.pad.below.p2 { transform: rotate(180deg); }
+
+/* ---------- overlay panels ---------- */
+.scrim {
+  position: fixed; inset: 0; z-index: 20; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(20, 45, 30, .38);
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.panel {
+  width: min(780px, 100%); margin: auto 0; box-sizing: border-box;
+  background: var(--cream); border: 4px solid var(--ink); border-radius: 26px;
+  box-shadow: 0 8px 0 var(--ink), 0 18px 50px rgba(0,0,0,.35);
+  padding: 18px clamp(14px, 3vw, 28px) 20px;
+}
+.logo { text-align: center; margin: 2px 0 2px; line-height: 1.05; }
+.logo .big { font-family: var(--font-pop); font-size: clamp(30px, 6.4vw, 54px); letter-spacing: .02em; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); display: inline-flex; flex-wrap: wrap; justify-content: center; }
+.logo .big span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+.logo .sub { font-family: var(--font-pop); font-size: clamp(14px, 2.4vw, 19px); color: var(--ink-soft); margin-top: 8px; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .logo .big span { animation: none; } }
+
+.rows { display: grid; grid-template-columns: max-content 1fr; gap: 10px 14px; align-items: center; margin: 16px 0 6px; }
+.rows .lab { font-family: var(--font-pop); font-size: 14px; color: var(--ink-soft); text-align: right; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.seg button, .btn {
+  font-family: var(--font-body); font-weight: 800; font-size: 15px; color: var(--ink);
+  background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 7px 12px;
+  box-shadow: 0 3px 0 var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.seg button[aria-pressed="true"] { background: var(--banana); }
+.seg button:active, .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.seg button:focus-visible, .btn:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.seg canvas { width: 30px; height: 30px; }
+.rows .hide { display: none; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+#menu .actions { position: sticky; bottom: -18px; background: var(--cream); padding: 10px 0 12px; margin-bottom: -12px; border-top: 2px dashed var(--cream-2); z-index: 1; }
+.btn.go { font-family: var(--font-pop); font-weight: 400; font-size: 24px; padding: 12px 34px; background: var(--melon); color: #fff; border-radius: 20px; box-shadow: 0 5px 0 var(--ink); text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.btn.alt { background: var(--cream-2); }
+.hint { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 12px 0 0; line-height: 1.6; }
+kbd { font-family: var(--font-body); font-weight: 800; font-size: 12px; background: #fff; border: 2px solid var(--ink); border-bottom-width: 3px; border-radius: 6px; padding: 0 5px; }
+
+/* ---------- guide (あそびかた・キャラしょうかい) ---------- */
+.guide h2 { font-family: var(--font-pop); font-weight: 400; font-size: 22px; margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
+.guide h2:first-of-type { margin-top: 4px; }
+.guide h3 { font-family: var(--font-pop); font-weight: 400; font-size: 17px; margin: 0; }
+.guide p, .guide li { font-size: 14px; line-height: 1.75; max-width: 68ch; }
+.guide ul { padding-left: 1.2em; margin: 6px 0; }
+.ctrl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ctrl th, .ctrl td { border-bottom: 2px dashed var(--cream-2); padding: 6px 8px; text-align: left; vertical-align: top; }
+.ctrl th { font-family: var(--font-pop); font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+.chars { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.ccard { border: 3px solid var(--ink); border-radius: 18px; padding: 12px; background: #fff; min-width: 0; }
+.ccard.panda { box-shadow: inset 0 0 0 4px #ffe2e6; }
+.ccard.sloth { box-shadow: inset 0 0 0 4px #e3f1ff; }
+.chead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.chead canvas { width: 54px; height: 54px; flex: none; }
+.chead .meta { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+.traits { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.traits li { font-size: 13.5px; line-height: 1.65; max-width: none; background: var(--cream); border-radius: 12px; padding: 6px 10px; }
+.traits b { font-family: var(--font-pop); font-weight: 400; margin-right: 6px; }
+.wtitle { font-family: var(--font-pop); font-weight: 400; font-size: 15px; margin: 4px 0 6px; color: var(--ink-soft); }
+.wgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.wpn { display: flex; flex-direction: column; gap: 6px; border: 2px dashed var(--cream-2); border-radius: 14px; padding: 8px; min-width: 0; }
+.wpn .nm { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.tag { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; border: 2px solid var(--ink); background: var(--cream); white-space: nowrap; }
+.tag.how { background: var(--ink); color: var(--cream); }
+.wpn .ds { font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
+.wpn canvas { width: 100%; height: auto; aspect-ratio: 420 / 340; max-width: 100%; border-radius: 10px; background: #8ccf6a; border: 2px solid var(--ink); box-sizing: border-box; }
+.stats { display: grid; grid-template-columns: max-content 1fr max-content; gap: 2px 8px; align-items: center; font-size: 12px; }
+.stats .bar { height: 8px; border-radius: 4px; background: var(--cream-2); overflow: hidden; }
+.stats .bar i { display: block; height: 100%; background: var(--rind); border-radius: 4px; }
+.stats .v { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.side { width: 100%; height: auto; display: block; border: 3px solid var(--ink); border-radius: 16px; background: #fff; }
+.obsgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.obs { border: 2px solid var(--ink); border-radius: 12px; padding: 6px 10px; font-size: 12.5px; line-height: 1.5; background: #fff; }
+.obs b { font-family: var(--font-pop); font-weight: 400; font-size: 14px; }
+.close { position: sticky; top: 0; float: right; z-index: 2; }
+
+/* ---------- result / pause ---------- */
+.res { text-align: center; }
+.res .win { font-family: var(--font-pop); font-size: clamp(26px, 5vw, 40px); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; color: var(--banana); text-shadow: 0 4px 0 var(--ink); margin: 4px 0; }
+.res canvas { width: 160px; height: 160px; }
+.restbl { margin: 8px auto 0; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.restbl th, .restbl td { padding: 4px 12px; border-bottom: 2px dashed var(--cream-2); }
+.restbl th { font-family: var(--font-pop); font-weight: 400; color: var(--ink-soft); }
+#pauseBtn { position: absolute; z-index: 5; top: 7.3%; left: 58.4%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 11px; border: 3px solid var(--ink); background: var(--cream); font-family: var(--font-pop); font-size: 14px; color: var(--ink); box-shadow: 0 3px 0 var(--ink); padding: 0; }
+#rotateHint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 6px; font-size: 12px; color: #e8f5e0; white-space: nowrap; }
+@media (max-height: 520px) {
+  .panel { padding-top: 10px; }
+  .logo .big { font-size: 30px; }
+  .logo .sub { margin-top: 4px; font-size: 13px; }
+  .rows { gap: 6px 12px; margin-top: 10px; }
+  .seg button { padding: 4px 10px; font-size: 13px; }
+  .seg canvas { width: 24px; height: 24px; }
+  .btn.go { font-size: 20px; padding: 8px 28px; }
+  .hint { margin-top: 6px; }
+}
+@media (max-width: 520px) {
+  .rows { grid-template-columns: 1fr; gap: 4px; }
+  .rows .lab { text-align: left; margin-top: 6px; }
+}
+</style>
+
+<div id="app">
+  <div class="pad p2" id="pad2" hidden>
+    <div class="grp"><button data-p="1" data-k="left" aria-label="2P 左">◀</button><button data-p="1" data-k="right" aria-label="2P 右">▶</button></div>
+    <div class="grp"><button class="fire" data-p="1" data-k="fire">ため</button></div>
+  </div>
+  <div id="stageWrap">
+    <canvas id="cv" width="960" height="600" aria-label="ゲーム画面"></canvas>
+    <button id="pauseBtn" aria-label="いちじ停止" hidden>II</button>
+  </div>
+  <div class="pad p1" id="pad1" hidden>
+    <div class="grp"><button data-p="0" data-k="left" aria-label="左">◀</button><button data-p="0" data-k="right" aria-label="右">▶</button></div>
+    <div class="grp"><button class="fire" data-p="0" data-k="fire">ため</button></div>
+  </div>
+  <div id="rotateHint" hidden>スマホは横向きにすると大きく遊べます</div>
+</div>
+
+<!-- メニュー -->
+<div class="scrim" id="menu">
+  <div class="panel">
+    <div class="logo">
+      <div class="big" id="logoText"></div>
+      <div class="sub">パンダ vs ナマケモノ　くだもの投げ合いバトル</div>
+    </div>
+    <div class="rows">
+      <div class="lab">モード</div>
+      <div class="seg" data-set="mode">
+        <button id="m-cpu" data-v="cpu">CPUとたいせん</button>
+        <button id="m-2p" data-v="2p">ふたりでたいせん</button>
+      </div>
+      <div class="lab">1P (手前)</div>
+      <div class="seg" data-set="c0">
+        <button id="c0-panda" data-v="panda"><canvas width="60" height="60" data-head="panda"></canvas>パンダ</button>
+        <button id="c0-sloth" data-v="sloth"><canvas width="60" height="60" data-head="sloth"></canvas>ナマケモノ</button>
+      </div>
+      <div class="lab" id="lab-c1">CPU (奥)</div>
+      <div class="seg" data-set="c1">
+        <button id="c1-panda" data-v="panda"><canvas width="60" height="60" data-head="panda"></canvas>パンダ</button>
+        <button id="c1-sloth" data-v="sloth"><canvas width="60" height="60" data-head="sloth"></canvas>ナマケモノ</button>
+      </div>
+      <div class="lab" id="lab-lv">CPUのつよさ</div>
+      <div class="seg" data-set="level" id="seg-lv">
+        <button id="lv-easy" data-v="easy">やさしい</button>
+        <button id="lv-normal" data-v="normal">ふつう</button>
+        <button id="lv-hard" data-v="hard">つよい</button>
+        <button id="lv-veryhard" data-v="veryhard">とてもつよい</button>
+      </div>
+      <div class="lab">ステージ</div>
+      <div class="seg" data-set="stage">
+        <button id="st-random" data-v="random">ランダム</button>
+        <button id="st-bamboo" data-v="bamboo">竹林</button>
+        <button id="st-orchard" data-v="orchard">果樹園</button>
+        <button id="st-rocks" data-v="rocks">岩場</button>
+        <button id="st-logs" data-v="logs">丸太橋</button>
+      </div>
+      <div class="lab">弾道ガイド</div>
+      <div class="seg" data-set="guide">
+        <button id="g-on" data-v="on">ON</button>
+        <button id="g-off" data-v="off">OFF</button>
+      </div>
+      <div class="lab">おと</div>
+      <div class="seg" data-set="sound">
+        <button id="s-all" data-v="all">BGM+効果音</button>
+        <button id="s-se" data-v="se">効果音だけ</button>
+        <button id="s-off" data-v="off">なし</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn go" id="startBtn">スタート！</button>
+      <button class="btn alt" id="guideBtn">あそびかた・キャラしょうかい</button>
+    </div>
+    <p class="hint" id="ctrlHint"></p>
+  </div>
+</div>
+
+<!-- あそびかた・キャラしょうかい -->
+<div class="scrim" id="guide" hidden>
+  <div class="panel guide">
+    <button class="btn alt close" id="guideClose">とじる ✕</button>
+    <h2>あそびかた</h2>
+    <ul>
+      <li>うごけるのは<b>左右だけ</b>。正面の相手に向かってくだものを投げ合い、体力を0にしたら勝ち。<b>2本先取</b>、1本60秒。時間切れは体力の多いほうの勝ち。</li>
+      <li><b>ふつうの投げは自動</b>。投げられるようになるたびに勝手に投げる。<b>ためボタンを0.6秒長押しして離す</b>とため投げ。ため中はふつうの投げが止まり、歩くのも遅くなる。</li>
+      <li>当てても当てられても<b>ひっさつゲージ</b>がたまる。満タンで<b>1.4秒長押し</b>すると必殺わざ。</li>
+      <li><b>動きながら投げると、横の勢いが弾に乗る</b>(移動速度の45%)。止まって投げればまっすぐ、走りながら投げれば斜めに飛ぶ。</li>
+      <li>残り25秒は<b>おいこみタイム</b>。弾が1.35倍速くなる。</li>
+    </ul>
+    <div class="tablewrap">
+      <table class="ctrl">
+        <tr><th></th><th>うごく</th><th>ため (長押しして離す)</th></tr>
+        <tr><th>CPUたいせん</th><td><kbd>←</kbd><kbd>→</kbd> または <kbd>A</kbd><kbd>D</kbd></td><td><kbd>Space</kbd> <kbd>↑</kbd> <kbd>W</kbd> <kbd>J</kbd></td></tr>
+        <tr><th>ふたり 1P(手前)</th><td><kbd>A</kbd><kbd>D</kbd></td><td><kbd>W</kbd> または <kbd>Space</kbd></td></tr>
+        <tr><th>ふたり 2P(奥)</th><td><kbd>←</kbd><kbd>→</kbd></td><td><kbd>↑</kbd> または <kbd>Enter</kbd></td></tr>
+        <tr><th>ゲームパッド</th><td>十字キー / 左スティック</td><td>A・B・X・Y どれでも (1台目=1P, 2台目=2P)</td></tr>
+        <tr><th>タッチ</th><td>◀ ▶ ボタン</td><td>ためボタン。ふたりのときはタブレットをはさんで向かい合わせ</td></tr>
+        <tr><th>いちじ停止</th><td colspan="2"><kbd>Esc</kbd> / <kbd>P</kbd> / 画面上の II ボタン</td></tr>
+      </table>
+    </div>
+
+    <h2>弾道と障害物</h2>
+    <p>判定は地面の上の2次元。高さが効くのは<b>ロブ(山なり)</b>と障害物の関係だけ。直進弾は高さ38で飛ぶので、すべての障害物で止まる。ロブは障害物の上を越えるが、竹の高さには届かない。パンダの必殺（フルーツ乱れ投げ）の果物は、当たった障害物を壊してその場で消える。壊れた障害物は9秒で元に戻る。</p>
+    <canvas class="side" id="sideCv" width="720" height="250"></canvas>
+    <div class="obsgrid" id="obsGrid"></div>
+
+    <h2>キャラしょうかい</h2>
+    <p>森のそばの原っぱで、動物たちが果物や種、バナナの皮を投げ合って遊んでいる。キャラごとの性格と、わざ（通常・ため・ひっさつ）をまとめて紹介する。わざの図は上から見た弾道で、下が投げる側、中央に岩をひとつ置いてある。</p>
+    <div class="chars" id="charCards"></div>
+    <p class="hint">ステージはどれも中心を軸に点対称。どちらの陣地から見ても同じ地形になる。</p>
+  </div>
+</div>
+
+<!-- 一時停止 -->
+<div class="scrim" id="pause" hidden>
+  <div class="panel res" style="width:min(380px,100%)">
+    <div class="win" style="color:#fff">いちじ停止</div>
+    <div class="actions">
+      <button class="btn go" id="resumeBtn">つづける</button>
+      <button class="btn alt" id="quitBtn">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<!-- 結果 -->
+<div class="scrim" id="result" hidden>
+  <div class="panel res" style="width:min(520px,100%)">
+    <canvas id="resCv" width="320" height="320"></canvas>
+    <div class="win" id="resTitle"></div>
+    <table class="restbl" id="resTbl"></table>
+    <div class="actions">
+      <button class="btn go" id="againBtn">もう一回</button>
+      <button class="btn alt" id="menuBtn">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*LOGIC*/
+</script>
+<script>
+/*GAME*/
+</script>
