@@ -35,14 +35,13 @@
   <title>岸本一成 | ポートフォリオ</title>
 
   <!-- 【ここを変える②】検索結果に出る説明文（80〜120 文字くらい） -->
-  <meta name="description" content="岸本一成のポートフォリオサイト。つくったもの、できること、これまでの活動をまとめています。" />
+  <meta name="description" content="京都大学大学院 情報学研究科の岸本一成のポートフォリオサイト。研究（人間の視覚）と、生成AIを使って作ったWebアプリを紹介しています。" />
 
-  <!-- 【ここを変える③】SNS でシェアしたときのサムネイル（OGP）
-       og:image は公開後に「https://自分のURL/ogp.jpg」のような
-       完全なアドレスに書き換えます（セッション③） -->
+  <!-- 【ここを変える③】SNS でシェアしたときのサムネイル（OGP） -->
   <meta property="og:title" content="岸本一成 | ポートフォリオ" />
-  <meta property="og:description" content="つくったものと、これまでのこと。" />
-  <meta property="og:image" content="ogp.jpg" />
+  <meta property="og:description" content="研究（人間の視覚）と、つくったWebアプリの紹介。" />
+  <meta property="og:url" content="https://kishimoto5300.github.io/Portfolio/Website/" />
+  <meta property="og:image" content="https://kishimoto5300.github.io/Portfolio/Website/ogp.jpg" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
 
@@ -268,9 +267,11 @@ header {
 .work-grid {
   display: grid;
   /* 【変更⑳】repeat(3, 1fr) を repeat(2, 1fr) にすると 2 列になる */
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
 }
+
+.works-note { margin: 28px 0 0; font-size: 14px; color: var(--sub-color); }
 
 .work-card {
   background: #fff;
@@ -452,6 +453,7 @@ footer {
       <a href="#about">About</a>
       <a href="#works">Works</a>
       <a href="#skills">Skills</a>
+      <a href="#timeline">Timeline</a>
       <a href="#contact">Contact</a>
     </nav>
 
@@ -484,7 +486,7 @@ footer {
     </p>
 
     <a class="btn" href="#works">つくったものを見る</a>
-    <a class="btn btn-ghost" href="#contact" style="margin-left:6px">連絡する</a>
+    <a class="btn btn-ghost" href="https://github.com/Kishimoto5300/Portfolio" target="_blank" rel="noopener" style="margin-left:6px">GitHub</a>
   </div>
 </div>
 
@@ -560,36 +562,33 @@ footer {
     <div class="work-grid">
 
       <!-- 【ここを変える⑫】カード 1 枚目 ここから
-           href="#" を作品の URL（GitHub やサイト）に変えるとリンクになる -->
-      <a class="work-card" href="#">
-        <img src="work1.jpg" alt="作品 1 のスクリーンショット" />
+           href を作品の URL（GitHub やサイト）にするとリンクになる -->
+      <a class="work-card" href="../indoor-hazard-map/">
+        <img src="work1.jpg" alt="室内危険箇所3Dマップの画面。サンプルの間取り図から壁を立て、家具と危険箇所のピンを置いたところ" />
         <div class="work-body">
-          <span class="work-tag">Web サイト</span>
-          <h3>サークル紹介サイト</h3>
-          <p>活動紹介とメンバー募集の 1 ページサイト。デザインから公開まで担当。</p>
+          <span class="work-tag">Web アプリ・three.js</span>
+          <h3>室内危険箇所3Dマップ</h3>
+          <p>間取り図の画像から壁を立体化し、家具を置いて、つまずきや段差などの危険箇所を登録できるツール。高齢者の家庭内事故を防ぐために作りました。</p>
         </div>
       </a>
       <!-- 【ここを変える⑫】カード 1 枚目 ここまで -->
 
-      <a class="work-card" href="#">
-        <img src="work2.jpg" alt="作品 2 のスクリーンショット" />
+      <a class="work-card" href="../todo-app/docs/">
+        <img src="work2.jpg" alt="ToDoアプリの「全体」タブの画面（タスクは説明用の例）" />
         <div class="work-body">
-          <span class="work-tag">個人開発</span>
-          <h3>やることリストアプリ</h3>
-          <p>毎日使うものを自分でつくってみた 1 作目。通知機能つき。</p>
-        </div>
-      </a>
-
-      <a class="work-card" href="#">
-        <img src="work3.jpg" alt="作品 3 の画像" />
-        <div class="work-body">
-          <span class="work-tag">デザイン</span>
-          <h3>イベントのポスター制作</h3>
-          <p>ポスターと SNS 用バナーをまとめてデザイン。Figma を使用。</p>
+          <span class="work-tag">Web アプリ・React</span>
+          <h3>ToDo アプリ</h3>
+          <p>「就活」「学業」「プライベート」をタブで切り替えて使うToDoアプリ。使いたい機能だけに絞り、少ない操作で使えるようにしました。</p>
         </div>
       </a>
 
     </div>
+
+    <p class="works-note">
+      どちらも就職活動の面談課題として、生成AIに指示を出しながら1機能ずつ作りました。カードを押すと、ブラウザで実際に動かせます。
+      コードと詳しい説明、ほかの作品（献立ジェネレーター、授業の課題など）は
+      <a href="https://github.com/Kishimoto5300/Portfolio" target="_blank" rel="noopener">GitHub</a> で公開しています。
+    </p>
   </div>
 </section>
 
@@ -604,17 +603,25 @@ footer {
 
     <!-- 【ここを変える⑬】タグ。行をコピーすれば増やせる -->
     <ul class="skill-list">
+      <li>Python</li>
+      <li>NumPy</li>
+      <li>pandas</li>
+      <li>matplotlib</li>
+      <li>OpenCV</li>
       <li>HTML</li>
       <li>CSS</li>
       <li>JavaScript</li>
+      <li>three.js（勉強中）</li>
+      <li>React（勉強中）</li>
+      <li>TypeScript（勉強中）</li>
+      <li>Vite</li>
       <li>Git / GitHub</li>
-      <li>Figma</li>
-      <li>Swift（勉強中）</li>
     </ul>
 
     <!-- 【ここを変える⑭】補足の一文 -->
     <p class="skill-note">
-      いまは React と TypeScript を勉強中です。分からないことは AI に聞きながら、手を動かして覚えるようにしています。
+      Python は講義の課題で、手法の理論を理解したうえで実装することを目標に使ってきました（射影変換、クラス分類、PCA・LDA など）。
+      Web アプリは生成AIにコードを書かせて作っており、React・TypeScript・three.js は、生成されたコードを読みながら勉強しているところです。
     </p>
   </div>
 </section>
@@ -631,10 +638,8 @@ footer {
 
     <ul class="timeline">
       <!-- 【ここを変える⑮】ここから -->
-      <li><span class="year">2026.08</span><span class="event">このポートフォリオサイトを公開。</span></li>
-      <li><span class="year">2026.05</span><span class="event">初めてのハッカソンに出場。チームで作品を完成させる。</span></li>
-      <li><span class="year">2026.03</span><span class="event">初めてつくったアプリを公開。</span></li>
-      <li><span class="year">2025.04</span><span class="event">大学入学。プログラミングを始める。</span></li>
+      <li><span class="year">2026.10</span><span class="event">作品を GitHub の Portfolio リポジトリにまとめて公開。</span></li>
+      <li><span class="year">2026.08</span><span class="event">技育プロジェクトのミニカンファレンスで、このポートフォリオサイトを制作。</span></li>
       <!-- 【ここを変える⑮】ここまで -->
     </ul>
   </div>
@@ -650,17 +655,10 @@ footer {
     <h2 class="section-title">連絡先</h2>
 
     <!-- 【ここを変える⑯】案内文 -->
-    <p>ご相談、一緒に何かつくりたい方、感想でも大歓迎です。<br />お気軽にご連絡ください。</p>
+    <p>作品のコードと説明は GitHub で公開しています。</p>
 
-    <!-- 【ここを変える⑰】メールアドレス。mailto: の後ろを自分のアドレスに -->
-    <a class="btn" href="mailto:hello@example.com">メールを送る</a>
-
-    <!-- 【ここを変える⑱】SNS リンク。使わない行は消して OK -->
-    <div class="sns-links">
-      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://x.com/" target="_blank" rel="noopener">X (Twitter)</a>
-      <a href="https://qiita.com/" target="_blank" rel="noopener">Qiita</a>
-    </div>
+    <!-- 【ここを変える⑱】リンク。メールなどを載せるときはここに足す -->
+    <a class="btn" href="https://github.com/Kishimoto5300" target="_blank" rel="noopener">GitHub（Kishimoto5300）</a>
   </div>
 </section>
 
