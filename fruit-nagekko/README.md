@@ -7,6 +7,8 @@ HTML・CSS・JavaScript だけで作っていて、外部のライブラリや�
 
 構想と仕様の判断は岸本、コードと数値の設計は生成AI（Claude）が担当した。
 
+**詳しい説明：** [PORTFOLIO.md](PORTFOLIO.md)（世界観、キャラ紹介、工夫した点、課題、数値と式、AIを使った難易度調整）
+
 ## ファイル
 
 | ファイル | 中身 |
@@ -17,6 +19,7 @@ HTML・CSS・JavaScript だけで作っていて、外部のライブラリや�
 | `game.js` | 画面と操作。透視投影での描画（Canvas 2D）、キャラの描画、エフェクト、キーボード・タッチ・ゲームパッドの入力、効果音とBGM（Web Audio API）、メニューとずかん |
 | `template.html` | 画面の骨組み（HTML）と見た目（CSS）。`/*LOGIC*/` と `/*GAME*/` の位置にJSが入る |
 | `build.py` | 3つをまとめて `フルーツなげっこ.html` を作り直す |
+| `PORTFOLIO.md`、`images/` | 作品の説明資料と、その図 |
 
 ## 改造したら
 
