@@ -9,10 +9,9 @@
 | [`Website/`](Website/) | 自己紹介のポートフォリオサイト（研究・経歴、作品、スキル） | https://kishimoto5300.github.io/Portfolio/Website/ |
 | [`indoor-hazard-map/`](indoor-hazard-map/) | 室内危険箇所 3D マップ：間取り図を 3D 化し、高齢者の家庭内事故につながる危険箇所を確認するツール | https://kishimoto5300.github.io/Portfolio/indoor-hazard-map/ |
 | [`todo-app/`](todo-app/) | 就活・学業・プライベートを切り替えて使うシンプルな ToDo アプリ（React + Vite） | https://kishimoto5300.github.io/Portfolio/todo-app/docs/ |
-| [`meal-generator/`](meal-generator/) | 予算・カロリー・調理時間から献立を提案するアプリ（React + TypeScript + Vite） | https://kishimoto5300.github.io/Portfolio/meal-generator/docs/ |
 | [`Programming/`](Programming/) | 講義の課題・自主学習：射影変換、クラス分類、PCA・LDA、画像認識 API の利用（Python / Jupyter Notebook） | — |
 
-アプリ 3 点（室内危険箇所 3D マップ、ToDo アプリ、献立ジェネレーター）は、生成 AI に指示を出しながら作りました。
+アプリ 2 点（室内危険箇所 3D マップ、ToDo アプリ）は、生成 AI に指示を出しながら作りました。
 各フォルダの詳しい説明は、それぞれの README を見てください。
 
 ## 公開の仕組み
